@@ -43,8 +43,8 @@ interface CanvasSpace {
 
 interface StabilityResult {
   isStable: boolean;
-  instabilityTime: number; // время до потери стабильности (в секундах)
-  maxAngle: number; // максимальный достигнутый угол
+  instabilityTime: number;
+  maxAngle: number;
 }
 
 interface PendulumSimulationState {
@@ -77,12 +77,10 @@ const COLORS = {
 
 function getStabilityColor(result: StabilityResult | undefined): string {
   if (!result || result.isStable) {
-    return '#ffffff'; // белый для стабильных
+    return '#ffffff';
   }
 
-  // Для нестабильных: оттенки синего от белого до черного
-  // Чем быстрее становится нестабильным, тем темнее синий
-  const maxTime = 10; // максимальное время симуляции в секундах
+  const maxTime = 10;
   const intensity = Math.min(result.instabilityTime / maxTime, 1);
   const blueValue = Math.floor(255 * (1 - intensity));
 
@@ -110,7 +108,6 @@ function resetMapView(): void {
   mapZoom = ZOOM_LEVELS[mapZoomIndex];
   mapOffsetX = 0;
   mapOffsetY = 0;
-  // Сбрасываем карту при сбросе вида
   simulationStates = null;
   cancelMapComputation();
   completedPendulums = 0;
@@ -126,7 +123,7 @@ function resetMapView(): void {
 function handleMapRightClick(event: MouseEvent): void {
   if (mode !== 'map' || !ctx || !canvas) return;
 
-  event.preventDefault(); // Предотвращаем контекстное меню
+  event.preventDefault();
 
   const rect = canvas.getBoundingClientRect();
   const x = event.clientX - rect.left;
@@ -136,7 +133,7 @@ function handleMapRightClick(event: MouseEvent): void {
 }
 
 function handleMapMouseDown(event: MouseEvent): void {
-  if (mode !== 'map' || !canvas || event.button !== 0) return; // Только ЛКМ
+  if (mode !== 'map' || !canvas || event.button !== 0) return;
 
   isDraggingMap = true;
   mapDragMoved = false;
@@ -171,7 +168,7 @@ function handleMapMouseMove(event: MouseEvent): void {
 function handleMapMouseUp(event: MouseEvent): void {
   if (mode !== 'map' || !canvas) return;
 
-  if (event.button === 0) { // ЛКМ
+  if (event.button === 0) {
     isDraggingMap = false;
     canvas.style.cursor = 'grab';
   }
@@ -186,7 +183,6 @@ function handleMapMouseLeave(): void {
 
 function handleMapClick(event: MouseEvent): void {
   if (mode !== 'map' || !canvas) return;
-  // Игнорируем клик, если был drag
   if (mapDragMoved) {
     mapDragMoved = false;
     return;
@@ -200,7 +196,7 @@ function handleMapClick(event: MouseEvent): void {
 }
 
 const TRAIL_LIMIT: Record<Mode, number> = {
-  single: 2000, // Увеличиваем для лучшей видимости траектории
+  single: 2000,
   map: 4000,
 };
 
@@ -255,13 +251,12 @@ let modeButtons: NodeListOf<HTMLButtonElement> | null = null;
 let zoomButton: HTMLButtonElement | null = null;
 let zoomLevelIndex = DEFAULT_ZOOM_INDEX;
 
-// Карта состояний симуляции: theta1 -> theta2 -> состояние симуляции
 let simulationStates: Map<number, Map<number, PendulumSimulationState>> | null = null;
 let isComputingMap = false;
 let mapComputationPromise: Promise<void> | null = null;
-let simulationStep = 0; // счетчик итераций
-let totalPendulums = 0; // общее количество маятников на карте
-let completedPendulums = 0; // количество завершенных маятников симуляции
+let simulationStep = 0;
+let totalPendulums = 0;
+let completedPendulums = 0;
 let mapZoomIndex = DEFAULT_ZOOM_INDEX;
 let mapZoom = ZOOM_LEVELS[mapZoomIndex];
 let mapOffsetX = 0;
@@ -300,7 +295,6 @@ const LOG_LEVELS_ENABLED: Record<LogLevel, boolean> = (() => {
         debugEnabled = false;
       }
     } catch {
-      // Access to storage can fail (e.g. privacy mode); default to verbose logging.
       debugEnabled = true;
     }
   }
@@ -368,11 +362,9 @@ function registerControls(): void {
   controls.start?.addEventListener('click', () => startSimulation());
   controls.stop?.addEventListener('click', () => stopSimulation());
   controls.reset?.addEventListener('click', () => {
-    // Для одиночного маятника: очищаем траекторию
     pendulum?.clear_trajectory();
   });
   controls.restartMap?.addEventListener('click', () => {
-    // Для карты: полностью перезапускаем вычисление с нуля
     void restartMapComputation();
   });
 }
@@ -520,7 +512,6 @@ function toggleFastRenderMode(): void {
   emitLog('info', `Fast render mode ${fastRenderMode ? 'enabled' : 'disabled'}`);
   updateFastRenderButton();
   if (fastRenderMode) {
-    // Render latest computed state immediately when turning on
     if (fastRenderMode) {
       queueMapRenderAndMetrics();
     } else {
@@ -534,7 +525,6 @@ function downloadMapImage(): void {
   if (!canvas || mode !== 'map') {
     return;
   }
-  // Ensure latest frame is rendered before export
   renderScene();
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
@@ -562,7 +552,6 @@ function applyMapResolutionIndex(nextIndex: number): void {
   }
   updateMapResolutionLabel();
 
-  // Сброс текущих данных карты
   simulationStates = null;
   cancelMapComputation();
   completedPendulums = 0;
@@ -743,7 +732,6 @@ function applySliderValueToParams(
       break;
   }
 
-  // Проверяем, изменились ли параметры, влияющие на стабильность
   const stabilityParamsChanged = (
     oldParams.m1 !== params.m1 ||
     oldParams.m2 !== params.m2 ||
@@ -753,7 +741,7 @@ function applySliderValueToParams(
   );
 
   if (stabilityParamsChanged && mode === 'map') {
-    simulationStates = null; // Сбрасываем состояния симуляции
+    simulationStates = null;
     void restartMapComputation();
   }
 
@@ -806,7 +794,6 @@ function flushParameterChanges(): void {
 
 function startSimulation(): void {
   if (mode === 'map') {
-    // Для карты запускаем вычисление карты
     if (isComputingMap) {
       emitLog('debug', 'Map computation already running');
       return;
@@ -817,7 +804,6 @@ function startSimulation(): void {
     return;
   }
 
-  // Для одиночного маятника
   if (!pendulum || !ctx) {
     emitLog('warn', 'Start requested but simulation is not ready', {
       hasPendulum: Boolean(pendulum),
@@ -838,7 +824,6 @@ function startSimulation(): void {
 
 function stopSimulation(): void {
   if (mode === 'map') {
-    // Для карты останавливаем вычисление (но не сбрасываем данные)
     if (!isComputingMap) {
       emitLog('debug', 'Map computation already stopped');
       return;
@@ -849,7 +834,6 @@ function stopSimulation(): void {
     return;
   }
 
-  // Для одиночного маятника
   if (!isRunning) {
     emitLog('debug', 'Stop requested while simulation is already stopped');
     return;
@@ -865,7 +849,6 @@ function stopSimulation(): void {
 }
 
 function updateControlButtons(): void {
-  // Обновляем текст кнопок в зависимости от режима
   const startButton = controls.start;
   const stopButton = controls.stop;
   const resetButton = controls.reset;
@@ -888,24 +871,17 @@ function updateControlButtons(): void {
     }
   }
 
-  // reset кнопка больше не нужна в режиме карты, поэтому не обновляем её текст
-
-  // Управляем видимостью кнопок в зависимости от режима
   if (mode === 'map') {
-    // Для карты: скрываем reset, показываем restartMap
     controls.reset?.style.setProperty('display', 'none');
     controls.restartMap?.style.setProperty('display', 'block');
     
-    // Для карты кнопки работают на основе состояния вычисления карты
     controls.start?.toggleAttribute('disabled', isComputingMap);
     controls.stop?.toggleAttribute('disabled', !isComputingMap);
-    controls.restartMap?.toggleAttribute('disabled', isComputingMap); // Нельзя перезапустить во время вычисления
+    controls.restartMap?.toggleAttribute('disabled', isComputingMap);
   } else {
-    // Для одиночного маятника: показываем reset, скрываем restartMap
     controls.reset?.style.setProperty('display', 'block');
     controls.restartMap?.style.setProperty('display', 'none');
     
-    // Для одиночного маятника
     const ready = Boolean(pendulum);
     controls.start?.toggleAttribute('disabled', !ready || isRunning);
     controls.stop?.toggleAttribute('disabled', !ready || !isRunning);
@@ -943,14 +919,12 @@ async function setMode(next: Mode): Promise<void> {
     const mapSettingsGroup = document.querySelector<HTMLElement>('[data-group="map-settings"]');
 
     if (next === 'map') {
-      // In map mode leave mass/length controls visible, hide angle/velocity inputs
       if (massesGroup) massesGroup.style.display = 'block';
       if (lengthsGroup) lengthsGroup.style.display = 'block';
       if (anglesGroup) anglesGroup.style.display = 'none';
       if (velocitiesGroup) velocitiesGroup.style.display = 'none';
       if (mapSettingsGroup) mapSettingsGroup.style.display = 'block';
     } else {
-      // Single mode shows all parameter groups except map settings
       if (massesGroup) massesGroup.style.display = 'block';
       if (lengthsGroup) lengthsGroup.style.display = 'block';
       if (anglesGroup) anglesGroup.style.display = 'block';
@@ -995,10 +969,9 @@ async function ensureStabilityMap(): Promise<void> {
   emitLog('debug', 'ensureStabilityMap called');
   if (isComputingMap) {
     emitLog('debug', 'Already computing, skipping');
-    return; // Уже вычисляется
+    return;
   }
 
-  // Проверяем, что WASM инициализирован
   if (typeof DoublePendulum === 'undefined') {
     emitLog('error', 'DoublePendulum not available, WASM may not be initialized');
     return;
@@ -1007,8 +980,8 @@ async function ensureStabilityMap(): Promise<void> {
   emitLog('debug', 'Starting computation');
   isComputingMap = true;
   mapComputationPromise = computeStabilityMapIterative(params, mapResolutionDeg);
-  updateMetrics(); // Обновляем метрики перед началом вычисления
-  updateControlButtons(); // Обновляем кнопки
+  updateMetrics();
+  updateControlButtons();
   try {
     await mapComputationPromise;
     emitLog('info', 'Stability map ready for rendering');
@@ -1016,15 +989,15 @@ async function ensureStabilityMap(): Promise<void> {
     emitLog('error', 'Failed to compute stability map', error);
     isComputingMap = false;
     mapComputationPromise = null;
-    updateMetrics(); // Обновляем метрики при ошибке
-    updateControlButtons(); // Обновляем кнопки
+    updateMetrics();
+    updateControlButtons();
   } finally {
     if (isComputingMap) {
       isComputingMap = false;
     }
     mapComputationPromise = null;
-    updateMetrics(); // Обновляем метрики после завершения
-    updateControlButtons(); // Обновляем кнопки
+    updateMetrics();
+    updateControlButtons();
   }
 }
 
@@ -1033,8 +1006,7 @@ function cancelMapComputation(): void {
     mapComputationController.abort();
     mapComputationController = null;
   }
-  // Не сбрасываем счетчик итераций при остановке - он сохраняется
-  updateControlButtons(); // Обновляем кнопки после отмены
+  updateControlButtons();
 }
 
 async function waitForMapComputation(): Promise<void> {
@@ -1042,7 +1014,6 @@ async function waitForMapComputation(): Promise<void> {
     try {
       await mapComputationPromise;
     } catch {
-      // Игнорируем ошибки при отмене
     }
   }
 }
@@ -1101,7 +1072,6 @@ function frame(timestamp: number): void {
     emitLog('error', 'Failed to flush parameter changes during frame', error);
   }
 
-  // В режиме карты не нужно шагать одиночный маятник
   if (mode === 'single') {
     try {
       pendulum.step(delta);
@@ -1213,7 +1183,6 @@ function renderScene(): void {
     const m1 = toCanvasPoint(readTuple(pendulum.m1_position()), space);
     const m2 = toCanvasPoint(readTuple(pendulum.m2_position()), space);
 
-    // Всегда рисуем траекторию в режиме single
     drawTrajectory(space);
 
     ctx.strokeStyle = COLORS.rod;
@@ -1245,21 +1214,18 @@ function renderStabilityMap(space: CanvasSpace): void {
     return;
   }
 
-  // Устанавливаем курсор для карты
   if (mode === 'map') {
     canvas.style.cursor = isDraggingMap ? 'grabbing' : 'grab';
   }
 
   emitLog('debug', `renderStabilityMap: simulationStates=${!!simulationStates}, size=${simulationStates?.size || 0}, isComputingMap=${isComputingMap}`);
 
-  // Если карты нет или она пуста, и вычисление не идет, запускаем вычисление
   if ((!simulationStates || simulationStates.size === 0) && !isComputingMap) {
     emitLog('debug', 'Starting stability map computation');
     ensureStabilityMap();
   }
 
   if (!simulationStates || simulationStates.size === 0) {
-    // Если карта еще не готова, показываем сообщение
     ctx.fillStyle = '#ffffff';
     ctx.font = '20px Arial';
     ctx.textAlign = 'center';
@@ -1271,24 +1237,20 @@ function renderStabilityMap(space: CanvasSpace): void {
     return;
   }
 
-  const resolution = mapResolutionDeg; // градусов между точками
+  const resolution = mapResolutionDeg;
   const step = resolution * DEG_TO_RAD;
   const minAngle = -180 * DEG_TO_RAD;
   const maxAngle = 180 * DEG_TO_RAD;
 
-  // Размер области для карты с учетом зума
   const baseMapSize = Math.min(canvasWidth, canvasHeight) * 0.8;
   const mapSize = baseMapSize * mapZoom;
   const pixelSize = Math.max(1, mapSize / (360 / resolution) * mapZoom);
 
-  // Центр карты с учетом смещения
   const centerX = canvasWidth / 2 + mapOffsetX;
   const centerY = canvasHeight / 2 + mapOffsetY;
 
-  // Масштаб для преобразования градусов в пиксели
   const scale = mapSize / 360;
 
-  // Определяем видимую область
   const viewHalfWidthDeg = (canvasWidth / 2) / scale;
   const viewHalfHeightDeg = (canvasHeight / 2) / scale;
   const viewMinX = -viewHalfWidthDeg - mapOffsetX / scale;
@@ -1296,36 +1258,28 @@ function renderStabilityMap(space: CanvasSpace): void {
   const viewMinY = -viewHalfHeightDeg - mapOffsetY / scale;
   const viewMaxY = viewHalfHeightDeg - mapOffsetY / scale;
 
-  // Рисуем карту с учетом тороидальности
   for (let theta1 = minAngle; theta1 <= maxAngle; theta1 += step) {
     for (let theta2 = minAngle; theta2 <= maxAngle; theta2 += step) {
       const simState = simulationStates?.get(theta1)?.get(theta2);
       const result = simState?.result;
 
-      // Преобразуем углы в градусы
       const theta1Deg = theta1 / DEG_TO_RAD;
       const theta2Deg = theta2 / DEG_TO_RAD;
 
-      // Определяем цвет точки
       let color: string;
       if (result) {
-        // Если результат есть, используем цвет стабильности
         color = getStabilityColor(result);
       } else if (simState) {
-        // Если состояния есть, но результата нет - вычисляется
         color = '#444444';
       } else {
-        // Если состояния нет - не начато
         color = '#222222';
       }
 
-      // Проверяем, находится ли точка в видимой области (с учетом тороидальности)
       for (let dx = -360; dx <= 360; dx += 360) {
         for (let dy = -360; dy <= 360; dy += 360) {
           const xDeg = theta1Deg + dx;
           const yDeg = theta2Deg + dy;
           if (xDeg >= viewMinX && xDeg <= viewMaxX && yDeg >= viewMinY && yDeg <= viewMaxY) {
-            // Преобразуем в координаты канваса
             const x = centerX + xDeg * scale;
             const y = centerY + yDeg * scale;
 
@@ -1337,7 +1291,6 @@ function renderStabilityMap(space: CanvasSpace): void {
     }
   }
 
-  // Добавляем легенду
   ctx.fillStyle = '#ffffff';
   ctx.font = '14px Arial';
   ctx.textAlign = 'left';
@@ -1349,14 +1302,12 @@ function renderStabilityMap(space: CanvasSpace): void {
     ctx.fillText(`Итерация: ${simulationStep}`, 10, 110);
   }
 
-  // Адаптивная сетка: показываем только при большом приближении
   if (mapZoom > 2) {
-    const gridSpacing = Math.max(45, 90 / mapZoom); // расстояние между линиями сетки в градусах
+    const gridSpacing = Math.max(45, 90 / mapZoom);
 
     ctx.strokeStyle = 'rgba(102, 102, 102, 0.3)';
     ctx.lineWidth = 1;
 
-    // Вертикальные линии сетки
     for (let angle = -180; angle <= 180; angle += gridSpacing) {
       const x = centerX + angle * scale;
       if (x >= 0 && x <= canvasWidth) {
@@ -1367,7 +1318,6 @@ function renderStabilityMap(space: CanvasSpace): void {
       }
     }
 
-    // Горизонтальные линии сетки
     for (let angle = -180; angle <= 180; angle += gridSpacing) {
       const y = centerY + angle * scale;
       if (y >= 0 && y <= canvasHeight) {
@@ -1379,7 +1329,6 @@ function renderStabilityMap(space: CanvasSpace): void {
     }
   }
 
-  // Главные оси всегда видны
   ctx.strokeStyle = '#666666';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1389,7 +1338,6 @@ function renderStabilityMap(space: CanvasSpace): void {
   ctx.lineTo(canvasWidth, centerY);
   ctx.stroke();
 
-  // Подписи осей
   ctx.fillStyle = '#cccccc';
   ctx.font = '12px Arial';
   ctx.textAlign = 'center';
@@ -1397,7 +1345,6 @@ function renderStabilityMap(space: CanvasSpace): void {
   ctx.textAlign = 'right';
   ctx.fillText('θ₂', canvasWidth - 10, centerY - 5);
 }
-
 
 function mapPointToAngles(x: number, y: number): { theta1: number; theta2: number } {
   const centerX = canvasWidth / 2;
@@ -1490,7 +1437,6 @@ function queueMapRenderAndMetrics(): void {
   });
 }
 
-
 async function computeStabilityMapIterative(config: SimulationParams, resolution: number = 4): Promise<void> {
   emitLog('debug', 'computeStabilityMapIterative started');
   if (simulationStates === null) {
@@ -1498,18 +1444,16 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
     emitLog('debug', 'simulationStates initialized');
   }
 
-  const step = resolution * DEG_TO_RAD; // шаг в радианах
+  const step = resolution * DEG_TO_RAD;
   mapComputationController = new AbortController();
   mapProgressLog.length = 0;
   updateDebugDownloadButtons();
 
   emitLog('info', `Initializing stability map with resolution ${resolution}° (${(360/resolution) * (360/resolution)} points)`);
 
-  // Диапазон углов: -180° до 180°
   const minAngle = -180 * DEG_TO_RAD;
   const maxAngle = 180 * DEG_TO_RAD;
 
-  // Инициализируем все маятники
   let totalPoints = 0;
   for (let theta1 = minAngle; theta1 <= maxAngle; theta1 += step) {
     let theta1Map = simulationStates.get(theta1);
@@ -1526,7 +1470,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
           testConfig.theta1, testConfig.theta2, testConfig.omega1, testConfig.omega2
         );
 
-        // Получаем начальную энергию
         let initialEnergy = 0;
         const initialState = pendulum.current_state();
         if (Array.isArray(initialState) && initialState.length >= 4) {
@@ -1551,7 +1494,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
     }
   }
 
-  // Подсчитываем общее количество маятников (включая уже существующие)
   let totalCount = 0;
   let alreadyCompleted = 0;
   for (const [, theta1Map] of simulationStates) {
@@ -1563,30 +1505,23 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
     }
   }
   
-  // Устанавливаем общее количество маятников и счетчики
   totalPendulums = totalCount > 0 ? totalCount : totalPoints;
   completedPendulums = alreadyCompleted;
   
-  // Сбрасываем счетчик только если это новый запуск (добавлены новые маятники)
-  // Если totalPoints === 0, значит все маятники уже были инициализированы - это возобновление
   if (totalPoints > 0) {
-    simulationStep = 0; // Сбрасываем счетчик только при новом запуске
+    simulationStep = 0;
     mapProgressLog.length = 0;
     updateDebugDownloadButtons();
   }
-  // Иначе сохраняем текущее значение simulationStep (возобновление)
   
-  // Обновляем метрики сразу после инициализации
   updateMetrics();
 
   emitLog('info', `Starting iterative simulation for ${totalPendulums} pendulums (${totalPoints} new, ${alreadyCompleted} already completed)`);
 
-  const dt = 0.01; // шаг симуляции
-  const longTermStabilityTime = 100; // время для определения долгосрочной стабильности (секунды)
-  const checkStabilityInterval = 100; // проверяем стабильность каждые 100 шагов для оптимизации
+  const dt = 0.01;
+  const longTermStabilityTime = 100;
+  const checkStabilityInterval = 100;
 
-  // Итеративная симуляция: по одному шагу для всех маятников (бесконечно, пока есть активные)
-  // Начинаем с текущего значения счетчика (0 для нового запуска, сохраненное значение для возобновления)
   let stepIndex = simulationStep;
   while (true) {
     if (mapComputationController.signal.aborted) {
@@ -1595,11 +1530,10 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
     }
 
     stepIndex++;
-    simulationStep = stepIndex; // обновляем счетчик итераций
+    simulationStep = stepIndex;
     let completedThisStep = 0;
     let activePendulums = 0;
 
-    // Собираем состояния всех активных маятников для пакетной обработки
     const activeStates: number[] = [];
     const activeIndices: Array<{ theta1: number; theta2: number; state: PendulumSimulationState }> = [];
 
@@ -1610,30 +1544,26 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
         activePendulums++;
         activeIndices.push({ theta1, theta2, state });
 
-        // Собираем текущее состояние маятника
         const currentState = state.pendulum.current_state();
         if (Array.isArray(currentState) && currentState.length >= 4) {
           activeStates.push(
-            Number(currentState[0]), // theta1
-            Number(currentState[1]), // theta2
-            Number(currentState[2]), // omega1
-            Number(currentState[3])  // omega2
+            Number(currentState[0]),
+            Number(currentState[1]),
+            Number(currentState[2]),
+            Number(currentState[3])
           );
         }
       }
     }
 
-    // Если нет активных маятников, выходим
     if (activePendulums === 0) {
       break;
     }
 
-    // Выполняем шаг симуляции для каждого активного маятника
     for (const { theta1, theta2, state } of activeIndices) {
       state.pendulum.step(dt);
       state.simulationTime += dt;
 
-      // Получаем обновленное состояние
       const currentState = state.pendulum.current_state();
       if (Array.isArray(currentState) && currentState.length >= 4) {
         const pendulumState: StateVector = {
@@ -1643,7 +1573,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
           omega2: Number(currentState[3]),
         };
 
-        // Проверяем критерии стабильности
         const currentMaxAngle = Math.max(Math.abs(pendulumState.theta1), Math.abs(pendulumState.theta2));
 
         if (currentMaxAngle > 2 * Math.PI) {
@@ -1658,11 +1587,10 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
           continue;
         }
 
-        // Проверяем изменение энергии
         const currentEnergy = computeEnergy(pendulumState, config).total;
         const energyChange = Math.abs(currentEnergy - state.initialEnergy) / Math.abs(state.initialEnergy);
 
-        if (energyChange > 0.1) { // 10% изменение энергии
+        if (energyChange > 0.1) {
           state.result = {
             isStable: false,
             instabilityTime: state.simulationTime,
@@ -1675,8 +1603,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
         }
       }
 
-      // Проверяем долгосрочную стабильность
-      // Если маятник стабилен достаточно долго, помечаем его как стабильный
       if (state.simulationTime >= longTermStabilityTime && !state.isComplete) {
         const currentState = state.pendulum.current_state();
         if (Array.isArray(currentState) && currentState.length >= 4) {
@@ -1688,7 +1614,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
           };
           const currentMaxAngle = Math.max(Math.abs(pendulumState.theta1), Math.abs(pendulumState.theta2));
           
-          // Если маятник стабилен долгое время, помечаем как стабильный
           state.result = {
             isStable: true,
             instabilityTime: longTermStabilityTime,
@@ -1701,22 +1626,18 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
       }
     }
 
-    // Обновляем отображение после каждого шага симуляции
     const progressPercent = totalPendulums > 0 ? computeMapProgressPercent() : 0;
     if (totalPendulums > 0) {
       mapProgressLog.push({ iteration: simulationStep, percent: progressPercent });
     }
-    queueMapRenderAndMetrics(); // Итерации/прогресс в панели обновляем каждый шаг
+    queueMapRenderAndMetrics();
 
-    // Логируем прогресс периодически (каждые 100 шагов)
     if (stepIndex % 100 === 0) {
       emitLog('debug', `Step ${stepIndex}: ${completedThisStep} completed this step, ${activePendulums - completedThisStep} still active`);
     }
 
-    // Небольшая задержка для UI отзывчивости
     await new Promise(resolve => setTimeout(resolve, 1));
 
-    // Если все маятники завершены, выходим
     if (activePendulums === 0) {
       emitLog('info', 'All pendulums completed');
       break;
@@ -1725,7 +1646,6 @@ async function computeStabilityMapIterative(config: SimulationParams, resolution
 
   emitLog('info', 'Stability map computation completed');
   mapComputationController = null;
-  // Финальная отрисовка, чтобы зафиксировать итоговое состояние
   if (fastRenderMode) {
     queueMapRenderAndMetrics();
   } else {
@@ -1776,13 +1696,12 @@ async function bootstrap(): Promise<void> {
   resizeObserver.observe(canvas);
   window.addEventListener('resize', configureCanvas);
 
-  // Добавляем обработчики событий для карты
-  canvas.addEventListener('contextmenu', handleMapRightClick); // ПКМ для выбора маятника
-  canvas.addEventListener('mousedown', handleMapMouseDown); // ЛКМ для начала перетаскивания
-  canvas.addEventListener('mousemove', handleMapMouseMove); // Перетаскивание карты
-  canvas.addEventListener('mouseup', handleMapMouseUp); // Конец перетаскивания
-  canvas.addEventListener('mouseleave', handleMapMouseLeave); // Выход мыши за пределы канваса
-  canvas.addEventListener('click', handleMapClick); // Выбор точки на карте
+  canvas.addEventListener('contextmenu', handleMapRightClick);
+  canvas.addEventListener('mousedown', handleMapMouseDown);
+  canvas.addEventListener('mousemove', handleMapMouseMove);
+  canvas.addEventListener('mouseup', handleMapMouseUp);
+  canvas.addEventListener('mouseleave', handleMapMouseLeave);
+  canvas.addEventListener('click', handleMapClick);
   canvas.addEventListener('wheel', (event) => {
     if (mode === 'map') {
       event.preventDefault();
@@ -1794,7 +1713,6 @@ async function bootstrap(): Promise<void> {
     }
   });
 
-  // Добавляем обработчики клавиш для карты
   window.addEventListener('keydown', (event) => {
     if (mode === 'map') {
       switch (event.key) {
