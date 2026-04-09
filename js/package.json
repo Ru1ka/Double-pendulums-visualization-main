@@ -1,0 +1,16 @@
+{
+  "name": "js-part",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsc --watch --project tsconfig.json",
+    "build": "tsc --project tsconfig.json && npm run sync-wasm",
+    "preview": "serve .",
+    "start": "npm run sync-wasm && concurrently \"npm:dev\" \"npm:preview\"",
+    "sync-wasm": "node ./scripts/sync-wasm.cjs"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "serve": "^14.2.3",
+    "typescript": "^5.3.3"
+  }
+}

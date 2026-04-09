@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Двойной маятник</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app">
+    <main class="layout">
+        <header class="layout__header">
+            <h1 class="layout__title">Симуляция двойного маятника</h1>
+            <nav class="mode-switcher" data-element="mode-switcher">
+                <button type="button" class="mode-switcher__button is-active" data-mode="single">
+                    Один маятник
+                </button>
+                <button type="button" class="mode-switcher__button" data-mode="map">
+                    Карта маятников
+                </button>
+            </nav>
+        </header>
+
+        <section class="layout__controls" data-element="controls">
+            <div class="control-group" data-group="masses">
+                <h2 class="control-group__title">Массы</h2>
+                <div class="control-group__sliders">
+                    <label class="slider" data-control="m1">
+                        <div class="slider__header">
+                            <span class="slider__label">m₁</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="0.1" max="5" step="0.1" value="1.0" data-value="m1">
+                                <span class="slider__unit">кг</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="0.1" max="5" step="0.1" value="1.0" data-param="m1">
+                    </label>
+                    <label class="slider" data-control="m2">
+                        <div class="slider__header">
+                            <span class="slider__label">m₂</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="0.1" max="5" step="0.1" value="1.0" data-value="m2">
+                                <span class="slider__unit">кг</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="0.1" max="5" step="0.1" value="1.0" data-param="m2">
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group" data-group="lengths">
+                <h2 class="control-group__title">Длины</h2>
+                <div class="control-group__sliders">
+                    <label class="slider" data-control="l1">
+                        <div class="slider__header">
+                            <span class="slider__label">l₁</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="0.5" max="3" step="0.1" value="1.0" data-value="l1">
+                                <span class="slider__unit">м</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="0.5" max="3" step="0.1" value="1.0" data-param="l1">
+                    </label>
+                    <label class="slider" data-control="l2">
+                        <div class="slider__header">
+                            <span class="slider__label">l₂</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="0.5" max="3" step="0.1" value="1.0" data-value="l2">
+                                <span class="slider__unit">м</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="0.5" max="3" step="0.1" value="1.0" data-param="l2">
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group" data-group="angles">
+                <h2 class="control-group__title">Углы</h2>
+                <div class="control-group__sliders">
+                    <label class="slider" data-control="theta1">
+                        <div class="slider__header">
+                            <span class="slider__label">θ₁</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="-180" max="180" step="1" value="45" data-value="theta1">
+                                <span class="slider__unit">&deg;</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="-180" max="180" step="1" value="45" data-param="theta1">
+                    </label>
+                    <label class="slider" data-control="theta2">
+                        <div class="slider__header">
+                            <span class="slider__label">θ₂</span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="-180" max="180" step="1" value="-30" data-value="theta2">
+                                <span class="slider__unit">&deg;</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="-180" max="180" step="1" value="-30" data-param="theta2">
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group" data-group="velocities">
+                <h2 class="control-group__title">Начальные скорости</h2>
+                <div class="control-group__sliders">
+                    <label class="slider" data-control="omega1">
+                        <div class="slider__header">
+                            <span class="slider__label">&omega;<sub>1</sub></span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="-10" max="10" step="0.1" value="0" data-value="omega1">
+                                <span class="slider__unit">рад/с</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="-10" max="10" step="0.1" value="0" data-param="omega1">
+                    </label>
+                    <label class="slider" data-control="omega2">
+                        <div class="slider__header">
+                            <span class="slider__label">&omega;<sub>2</sub></span>
+                            <div class="slider__value">
+                                <input class="slider__number" type="number" min="-10" max="10" step="0.1" value="0" data-value="omega2">
+                                <span class="slider__unit">рад/с</span>
+                            </div>
+                        </div>
+                        <input class="slider__range" type="range" min="-10" max="10" step="0.1" value="0" data-param="omega2">
+                    </label>
+                </div>
+            </div>
+            <div class="control-group" data-group="actions">
+                <h2 class="control-group__title">Управление</h2>
+                <div class="action-buttons">
+                    <button type="button" class="action-buttons__button" data-action="start" disabled>
+                        <span data-label="single">Запустить</span>
+                        <span data-label="map" style="display: none;">Вычислить карту</span>
+                    </button>
+                    <button type="button" class="action-buttons__button" data-action="stop" disabled>
+                        <span data-label="single">Остановить</span>
+                        <span data-label="map" style="display: none;">Остановить вычисление</span>
+                    </button>
+                    <button type="button" class="action-buttons__button" data-action="reset-trace" disabled>
+                        Сбросить траекторию
+                    </button>
+                    <button type="button" class="action-buttons__button" data-action="restart-map" style="display: none;" disabled>
+                        Перезапустить карту
+                    </button>
+                </div>
+            </div>
+
+            <div class="control-group" data-group="map-settings">
+                <h2 class="control-group__title">Параметры карты</h2>
+                <label class="slider">
+                    <div class="slider__header">
+                        <span class="slider__label">Шаг углов</span>
+                        <div class="slider__value">
+                            <span class="slider__unit" data-element="map-resolution-label">4° (90x90)</span>
+                        </div>
+                    </div>
+                    <input class="slider__range" type="range" min="0" max="5" step="1" value="2" data-element="map-resolution-slider">
+                </label>
+            </div>
+
+            <div class="control-group" data-group="debug">
+                <h2 class="control-group__title">Отладка (карта)</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-card__label">Итерации</span>
+                        <output class="metric-card__value" data-metric="map-iterations">0</output>
+                        <span class="metric-card__hint">Шаг симуляции карты</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-card__label">Прогресс</span>
+                        <output class="metric-card__value" data-metric="map-progress">0%</output>
+                        <span class="metric-card__hint">Завершенные маятники</span>
+                    </div>
+                </div>
+                <button type="button" class="action-buttons__button action-buttons__button--secondary" data-action="download-progress" disabled>
+                    Скачать прогресс iteration -> percent
+                </button>
+                <button type="button" class="action-buttons__button action-buttons__button--secondary" data-action="download-map-image" disabled>
+                    Загрузить карту .png
+                </button>
+                <button type="button" class="action-buttons__button action-buttons__button--secondary" data-action="toggle-fast-render" disabled>
+                    Разрешить быструю отрисовку (теряется отображение некоторых итерации)
+                </button>
+            </div>
+        </section>
+
+        <section class="layout__visualization" data-element="visualization">
+            <div class="visualization__canvas">
+                <canvas id="simulation-canvas" data-element="canvas" width="720" height="720"></canvas>
+                <button type="button" class="zoom-button" data-action="zoom" aria-label="Zoom x1.0">x1.0</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="./dist/main.js"></script>
+</body>
+</html>
